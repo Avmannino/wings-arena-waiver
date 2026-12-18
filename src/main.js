@@ -1,21 +1,19 @@
-
-import { SAVE_URL } from './config.js';
+import { SAVE_URL } from "./config.js";
+import { initWixAutoHeight } from "./wixAutoHeight.js";
 
 const $ = (id) => document.getElementById(id);
 
-const form = $('waiver-form');
-const fields = $('form-fields');
-const submitButton = $('submit-button');
+const form = $("waiver-form");
+const fields = $("form-fields");
+const submitButton = $("submit-button");
 
-const canvas = $('signature-pad');
-const ctx = canvas.getContext('2d');
+const canvas = $("signature-pad");
+const ctx = canvas.getContext("2d");
 
 let config = null;
-
 let drawing = false;
 let hasSignature = false;
 let lastPoint = null;
-
 let submitting = false;
 let pendingSubmission = null;
 
@@ -25,56 +23,55 @@ let pendingSubmission = null;
 // ==================================================
 
 async function initialize() {
-
   try {
-
     if (
       !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/
         .test(SAVE_URL)
     ) {
       throw new Error(
-        'The Google Apps Script URL has not been configured.'
+        "The Google Apps Script URL has not been configured."
       );
     }
 
     const response = await fetch(SAVE_URL, {
-      method: 'GET',
-      cache: 'no-store',
-      credentials: 'omit',
-      redirect: 'follow',
+      method: "GET",
+      cache: "no-store",
+      credentials: "omit",
+      redirect: "follow",
     });
 
     if (!response.ok) {
-      throw new Error('Unable to connect to the waiver service.');
+      throw new Error(
+        "Unable to connect to the waiver service."
+      );
     }
 
     config = await response.json();
 
     if (!config.ok || !config.waiver) {
-      throw new Error('The waiver service is unavailable.');
+      throw new Error(
+        "The waiver service is unavailable."
+      );
     }
 
     renderWaiver();
     updateSignatureMethod();
 
-    $('loading').hidden = true;
-    $('waiver-section').hidden = false;
+    $("loading").hidden = true;
+    $("waiver-section").hidden = false;
     form.hidden = false;
 
     submitButton.disabled = false;
 
   } catch (error) {
+    $("loading").hidden = false;
+    $("loading").className = "notice error";
 
-    $('loading').hidden = false;
-    $('loading').className = 'notice error';
-
-    $('loading').textContent =
-      'Unable to load waiver: ' + error.message;
+    $("loading").textContent =
+      "Unable to load waiver: " + error.message;
 
     submitButton.disabled = true;
-
   }
-
 }
 
 
@@ -83,61 +80,66 @@ async function initialize() {
 // ==================================================
 
 function renderWaiver() {
+  $("event-title").textContent =
+    config.eventName;
 
-  $('event-title').textContent = config.eventName;
+  $("waiver-title").textContent =
+    config.waiver.title;
 
-  $('waiver-title').textContent = config.waiver.title;
+  $("waiver-version").textContent =
+    "Waiver Version " + config.version;
 
-  $('waiver-version').textContent =
-    'Waiver Version ' + config.version;
-
-  $('waiver-warning').textContent =
+  $("waiver-warning").textContent =
     config.waiver.warning;
 
-  $('agreement-text').textContent =
+  $("agreement-text").textContent =
     config.agreement;
 
-  $('consent-text').textContent =
+  $("consent-text").textContent =
     config.electronicConsent;
 
-  const container = $('waiver-text');
+  const container = $("waiver-text");
 
   container.replaceChildren();
 
-  const intro = document.createElement('p');
+  const intro = document.createElement("p");
 
-  intro.textContent = config.waiver.introduction;
+  intro.textContent =
+    config.waiver.introduction;
 
   container.appendChild(intro);
 
-  const list = document.createElement('ol');
+  const list = document.createElement("ol");
 
-  config.waiver.provisions.forEach((provision) => {
+  config.waiver.provisions.forEach(
+    (provision) => {
+      const li = document.createElement("li");
 
-    const li = document.createElement('li');
+      li.textContent = provision;
 
-    li.textContent = provision;
-
-    list.appendChild(li);
-
-  });
+      list.appendChild(li);
+    }
+  );
 
   container.appendChild(list);
 
-  config.waiver.closing.forEach((paragraph, index) => {
+  config.waiver.closing.forEach(
+    (paragraph, index) => {
+      const p = document.createElement("p");
 
-    const p = document.createElement('p');
+      p.textContent = paragraph;
 
-    p.textContent = paragraph;
+      if (
+        index ===
+        config.waiver.closing.length - 1
+      ) {
+        p.className =
+          "final-acknowledgment";
+      }
 
-    if (index === config.waiver.closing.length - 1) {
-      p.className = 'final-acknowledgment';
+      container.appendChild(p);
     }
-
-    container.appendChild(p);
-
-  });
-
+  );
 }
 
 
@@ -146,37 +148,36 @@ function renderWaiver() {
 // ==================================================
 
 function getSignatureMethod() {
-
   return document.querySelector(
     'input[name="signature-method"]:checked'
   ).value;
-
 }
 
 
 function updateSignatureMethod() {
+  const typed =
+    getSignatureMethod() === "typed";
 
-  const typed = getSignatureMethod() === 'typed';
+  $("drawn-signature").hidden = typed;
 
-  $('drawn-signature').hidden = typed;
-  $('typed-signature').hidden = !typed;
+  $("typed-signature").hidden = !typed;
 
-  $('typed-name').disabled = !typed;
-  $('typed-name').required = typed;
+  $("typed-name").disabled = !typed;
 
+  $("typed-name").required = typed;
 }
 
 
-document.querySelectorAll(
-  'input[name="signature-method"]'
-).forEach((radio) => {
-
-  radio.addEventListener(
-    'change',
-    updateSignatureMethod
-  );
-
-});
+document
+  .querySelectorAll(
+    'input[name="signature-method"]'
+  )
+  .forEach((radio) => {
+    radio.addEventListener(
+      "change",
+      updateSignatureMethod
+    );
+  });
 
 
 // ==================================================
@@ -184,17 +185,16 @@ document.querySelectorAll(
 // ==================================================
 
 ctx.lineWidth = 3.5;
-ctx.lineCap = 'round';
-ctx.lineJoin = 'round';
-ctx.strokeStyle = '#14243c';
+ctx.lineCap = "round";
+ctx.lineJoin = "round";
+ctx.strokeStyle = "#14243c";
 
 
 function getPoint(event) {
-
-  const rect = canvas.getBoundingClientRect();
+  const rect =
+    canvas.getBoundingClientRect();
 
   return {
-
     x:
       (event.clientX - rect.left) *
       (canvas.width / rect.width),
@@ -202,101 +202,126 @@ function getPoint(event) {
     y:
       (event.clientY - rect.top) *
       (canvas.height / rect.height),
-
   };
-
 }
 
 
-canvas.addEventListener('pointerdown', (event) => {
+canvas.addEventListener(
+  "pointerdown",
+  (event) => {
+    if (
+      submitting ||
+      pendingSubmission ||
+      event.button !== 0 ||
+      !event.isPrimary
+    ) {
+      return;
+    }
 
-  if (
-    submitting ||
-    pendingSubmission ||
-    event.button !== 0 ||
-    !event.isPrimary
-  ) {
-    return;
+    event.preventDefault();
+
+    canvas.setPointerCapture(
+      event.pointerId
+    );
+
+    drawing = true;
+
+    lastPoint = getPoint(event);
   }
-
-  event.preventDefault();
-
-  canvas.setPointerCapture(event.pointerId);
-
-  drawing = true;
-
-  lastPoint = getPoint(event);
-
-});
+);
 
 
-canvas.addEventListener('pointermove', (event) => {
+canvas.addEventListener(
+  "pointermove",
+  (event) => {
+    if (
+      !drawing ||
+      !lastPoint ||
+      !event.isPrimary
+    ) {
+      return;
+    }
 
-  if (!drawing || !lastPoint || !event.isPrimary) {
-    return;
+    const point = getPoint(event);
+
+    if (
+      Math.abs(point.x - lastPoint.x) +
+      Math.abs(point.y - lastPoint.y) <
+      0.5
+    ) {
+      return;
+    }
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+      lastPoint.x,
+      lastPoint.y
+    );
+
+    ctx.lineTo(
+      point.x,
+      point.y
+    );
+
+    ctx.stroke();
+
+    lastPoint = point;
+
+    hasSignature = true;
+
+    $("signature-placeholder").hidden =
+      true;
   }
-
-  const point = getPoint(event);
-
-  if (
-    Math.abs(point.x - lastPoint.x) +
-    Math.abs(point.y - lastPoint.y) < 0.5
-  ) {
-    return;
-  }
-
-  ctx.beginPath();
-
-  ctx.moveTo(lastPoint.x, lastPoint.y);
-
-  ctx.lineTo(point.x, point.y);
-
-  ctx.stroke();
-
-  lastPoint = point;
-
-  hasSignature = true;
-
-  $('signature-placeholder').hidden = true;
-
-});
+);
 
 
 function stopDrawing() {
-
   drawing = false;
 
   lastPoint = null;
-
 }
 
 
-canvas.addEventListener('pointerup', stopDrawing);
-
-canvas.addEventListener('pointercancel', stopDrawing);
+canvas.addEventListener(
+  "pointerup",
+  stopDrawing
+);
 
 canvas.addEventListener(
-  'lostpointercapture',
+  "pointercancel",
+  stopDrawing
+);
+
+canvas.addEventListener(
+  "lostpointercapture",
   stopDrawing
 );
 
 
-$('clear-signature').addEventListener('click', () => {
+$("clear-signature").addEventListener(
+  "click",
+  () => {
+    if (
+      submitting ||
+      pendingSubmission
+    ) {
+      return;
+    }
 
-  if (submitting || pendingSubmission) return;
+    ctx.clearRect(
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
 
-  ctx.clearRect(
-    0,
-    0,
-    canvas.width,
-    canvas.height
-  );
+    hasSignature = false;
 
-  hasSignature = false;
-
-  $('signature-placeholder').hidden = false;
-
-});
+    $("signature-placeholder").hidden =
+      false;
+  }
+);
 
 
 // ==================================================
@@ -304,91 +329,92 @@ $('clear-signature').addEventListener('click', () => {
 // ==================================================
 
 function normalize(value) {
-
-  return value.trim().replace(/\s+/g, ' ');
-
+  return value
+    .trim()
+    .replace(/\s+/g, " ");
 }
 
 
 function collectSubmission() {
-
-  const signatureMethod = getSignatureMethod();
+  const signatureMethod =
+    getSignatureMethod();
 
   const signerName = normalize(
-    $('signer-name').value
+    $("signer-name").value
   );
 
   let signature;
 
-  if (signatureMethod === 'typed') {
-
+  if (signatureMethod === "typed") {
     signature = normalize(
-      $('typed-name').value
+      $("typed-name").value
     );
 
     if (
       signature.toLowerCase() !==
       signerName.toLowerCase()
     ) {
-
       throw new Error(
-        'Your typed signature must match your full name.'
+        "Your typed signature must match your full name."
       );
-
     }
 
   } else {
-
     if (!hasSignature) {
-
       throw new Error(
-        'Please draw your signature before submitting.'
+        "Please draw your signature before submitting."
       );
-
     }
 
-    signature = canvas.toDataURL('image/png');
-
+    signature =
+      canvas.toDataURL("image/png");
   }
 
   return {
-
     reference:
-      'w-' + crypto.randomUUID().replace(/-/g, ''),
+      "w-" +
+      crypto.randomUUID().replace(/-/g, ""),
 
-    waiverVersion: config.version,
+    waiverVersion:
+      config.version,
 
-    waiverDigest: config.digest,
+    waiverDigest:
+      config.digest,
 
     signerName,
 
-    signingAs: 'adult',
+    signingAs:
+      "adult",
 
-    email: normalize($('email').value),
+    email:
+      normalize($("email").value),
 
-    phone: normalize($('phone').value),
+    phone:
+      normalize($("phone").value),
 
-    address: normalize($('address').value),
+    address:
+      normalize($("address").value),
 
     minors: [],
 
-    emergencyContact: normalize(
-      $('emergency-contact').value
-    ),
+    emergencyContact:
+      normalize(
+        $("emergency-contact").value
+      ),
 
-    authorizedPickup: '',
+    authorizedPickup:
+      "",
 
     signatureMethod,
 
     signature,
 
-    agreed: $('agreed').checked,
+    agreed:
+      $("agreed").checked,
 
     electronicConsent:
-      $('electronic-consent').checked,
-
+      $("electronic-consent").checked,
   };
-
 }
 
 
@@ -396,36 +422,32 @@ function collectSubmission() {
 // STATUS MESSAGES
 // ==================================================
 
-function showStatus(message, type = 'info') {
-
-  const status = $('form-status');
+function showStatus(
+  message,
+  type = "info"
+) {
+  const status = $("form-status");
 
   status.textContent = message;
 
-  status.className = message ? type : '';
-
+  status.className =
+    message ? type : "";
 }
 
 
 function setSubmitting(value) {
-
   submitting = value;
 
   submitButton.disabled = value;
 
   submitButton.textContent = value
-
-    ? 'Submitting Waiver...'
-
+    ? "Submitting Waiver..."
     : pendingSubmission
-
-      ? 'Retry Submission'
-
-      : 'Submit Signed Waiver';
+      ? "Retry Submission"
+      : "Submit Signed Waiver";
 
   fields.disabled =
     value || pendingSubmission !== null;
-
 }
 
 
@@ -434,8 +456,8 @@ function setSubmitting(value) {
 // ==================================================
 
 function showSuccess(reference) {
-
-  $('reference-number').textContent = reference;
+  $("reference-number").textContent =
+    reference;
 
   pendingSubmission = null;
 
@@ -452,15 +474,14 @@ function showSuccess(reference) {
 
   form.hidden = true;
 
-  $('waiver-section').hidden = true;
+  $("waiver-section").hidden = true;
 
-  $('success-section').hidden = false;
+  $("success-section").hidden = false;
 
   window.scrollTo({
     top: 0,
-    behavior: 'smooth',
+    behavior: "smooth",
   });
-
 }
 
 
@@ -468,152 +489,158 @@ function showSuccess(reference) {
 // SUBMIT WAIVER
 // ==================================================
 
-form.addEventListener('submit', async (event) => {
+form.addEventListener(
+  "submit",
+  async (event) => {
+    event.preventDefault();
 
-  event.preventDefault();
-
-  if (submitting) return;
-
-  showStatus('');
-
-  try {
-
-    if (!pendingSubmission) {
-
-      if (!form.reportValidity()) return;
-
-      pendingSubmission = collectSubmission();
-
-    }
-
-  } catch (error) {
-
-    showStatus(error.message, 'error');
-
-    return;
-
-  }
-
-  setSubmitting(true);
-
-  showStatus(
-    'Saving your signed waiver. Please do not close this page.'
-  );
-
-  try {
-
-    const response = await fetch(SAVE_URL, {
-
-      method: 'POST',
-
-      headers: {
-        'Content-Type': 'text/plain;charset=UTF-8',
-      },
-
-      body: JSON.stringify(pendingSubmission),
-
-      credentials: 'omit',
-
-      redirect: 'follow',
-
-    });
-
-    if (!response.ok) {
-
-      throw new Error(
-        'Server response unavailable.'
-      );
-
-    }
-
-    const result = await response.json();
-
-    if (result.ok) {
-
-      showSuccess(
-        result.reference ||
-        pendingSubmission.reference
-      );
-
+    if (submitting) {
       return;
-
     }
 
-    if (result.code === 'outdated') {
+    showStatus("");
 
+    try {
+      if (!pendingSubmission) {
+        if (!form.reportValidity()) {
+          return;
+        }
+
+        pendingSubmission =
+          collectSubmission();
+      }
+
+    } catch (error) {
       showStatus(
-        'The waiver wording has been updated. Reload the page and review the new waiver before signing.',
-        'error'
+        error.message,
+        "error"
       );
 
-      submitButton.disabled = true;
-
-      submitButton.textContent = 'Reload Required';
-
       return;
-
     }
 
-    if (result.code === 'invalid') {
+    setSubmitting(true);
 
-      pendingSubmission = null;
+    showStatus(
+      "Saving your signed waiver. Please do not close this page."
+    );
+
+    try {
+      const response = await fetch(
+        SAVE_URL,
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type":
+              "text/plain;charset=UTF-8",
+          },
+
+          body:
+            JSON.stringify(
+              pendingSubmission
+            ),
+
+          credentials: "omit",
+
+          redirect: "follow",
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          "Server response unavailable."
+        );
+      }
+
+      const result =
+        await response.json();
+
+      if (result.ok) {
+        showSuccess(
+          result.reference ||
+          pendingSubmission.reference
+        );
+
+        return;
+      }
+
+      if (result.code === "outdated") {
+        showStatus(
+          "The waiver wording has been updated. Reload the page and review the new waiver before signing.",
+          "error"
+        );
+
+        submitButton.disabled = true;
+
+        submitButton.textContent =
+          "Reload Required";
+
+        return;
+      }
+
+      if (result.code === "invalid") {
+        pendingSubmission = null;
+
+        showStatus(
+          result.message ||
+          "Please review the submitted information.",
+          "error"
+        );
+
+        setSubmitting(false);
+
+        return;
+      }
+
+      if (result.code === "conflict") {
+        showStatus(
+          "This submission could not be safely retried. Please contact Wings Arena with your reference: " +
+          pendingSubmission.reference,
+          "error"
+        );
+
+        submitButton.disabled = true;
+
+        submitButton.textContent =
+          "Contact Wings Arena";
+
+        return;
+      }
 
       showStatus(
         result.message ||
-        'Please review the submitted information.',
-        'error'
+        "Your submission could not be confirmed. Please retry.",
+        "error"
       );
 
       setSubmitting(false);
 
-      return;
-
-    }
-
-    if (result.code === 'conflict') {
-
+    } catch {
       showStatus(
-        'This submission could not be safely retried. Please contact Wings Arena with your reference: ' +
-        pendingSubmission.reference,
-        'error'
+        "We could not confirm whether your waiver was saved. " +
+        "Please use Retry Submission without refreshing the page. " +
+        "Your reference is " +
+        pendingSubmission.reference +
+        ".",
+        "error"
       );
 
-      submitButton.disabled = true;
-
-      submitButton.textContent = 'Contact Wings Arena';
-
-      return;
-
+      setSubmitting(false);
     }
-
-    showStatus(
-      result.message ||
-      'Your submission could not be confirmed. Please retry.',
-      'error'
-    );
-
-    setSubmitting(false);
-
-  } catch {
-
-    showStatus(
-      'We could not confirm whether your waiver was saved. ' +
-      'Please use Retry Submission without refreshing the page. ' +
-      'Your reference is ' +
-      pendingSubmission.reference +
-      '.',
-      'error'
-    );
-
-    setSubmitting(false);
-
   }
-
-});
+);
 
 
 // ==================================================
-// INITIALIZE
+// INITIALIZE WIX AUTO-HEIGHT
+// ==================================================
+
+initWixAutoHeight();
+
+
+// ==================================================
+// INITIALIZE WAIVER
 // ==================================================
 
 initialize();
