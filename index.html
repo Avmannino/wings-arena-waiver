@@ -1,0 +1,285 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#14243c" />
+  <title>Participant Waiver | Wings Arena</title>
+  <script type="module" crossorigin src="./assets/index-BulpziWt.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-rEZDb-wP.css">
+</head>
+
+<body>
+
+  <main class="page-container">
+
+    <header class="page-header">
+      <div class="brand">WINGS ARENA</div>
+      <h1 id="event-title">Participant Waiver</h1>
+      <p>5 Barry Place, Stamford, CT 06902</p>
+    </header>
+
+    <div id="loading" class="notice" role="status">
+      Loading waiver...
+    </div>
+
+    <!-- WAIVER LANGUAGE -->
+
+    <section id="waiver-section" class="card" hidden>
+
+      <div class="waiver-header">
+        <h2 id="waiver-title"></h2>
+        <span id="waiver-version" class="version"></span>
+      </div>
+
+      <div id="waiver-warning" class="warning"></div>
+
+      <div id="waiver-text" class="waiver-text"></div>
+
+    </section>
+
+    <!-- WAIVER FORM -->
+
+    <form id="waiver-form" class="card" hidden>
+
+      <fieldset id="form-fields">
+
+        <h2>Participant Information</h2>
+
+        <div class="form-grid">
+
+          <label class="full-width">
+            Participant Full Name
+            <span class="required">*</span>
+
+            <input
+              type="text"
+              id="signer-name"
+              maxlength="120"
+              autocomplete="name"
+              required
+            />
+          </label>
+
+          <label>
+            Email <span class="required">*</span>
+
+            <input
+              type="email"
+              id="email"
+              maxlength="200"
+              autocomplete="email"
+              required
+            />
+          </label>
+
+          <label>
+            Phone <span class="required">*</span>
+
+            <input
+              type="tel"
+              id="phone"
+              maxlength="40"
+              autocomplete="tel"
+              required
+            />
+          </label>
+
+          <label class="full-width">
+            Address <span class="required">*</span>
+
+            <input
+              type="text"
+              id="address"
+              placeholder="Street address, city, state and ZIP"
+              maxlength="250"
+              autocomplete="street-address"
+              required
+            />
+          </label>
+
+        </div>
+
+        <label class="agreement">
+          <input type="checkbox" id="adult-confirm" required />
+          <span>I confirm that I am 18 years of age or older.</span>
+        </label>
+
+        <!-- EMERGENCY CONTACT -->
+
+        <hr />
+
+        <h2>Emergency Contact</h2>
+
+        <label>
+          Emergency Contact Name &amp; Phone
+          <span class="optional">(optional)</span>
+
+          <input
+            type="text"
+            id="emergency-contact"
+            maxlength="250"
+            placeholder="Full name and phone number"
+          />
+        </label>
+
+        <!-- AGREEMENT -->
+
+        <hr />
+
+        <h2>Agreement &amp; Electronic Signature</h2>
+
+        <label class="agreement">
+          <input type="checkbox" id="agreed" required />
+          <span id="agreement-text"></span>
+        </label>
+
+        <label class="agreement">
+          <input
+            type="checkbox"
+            id="electronic-consent"
+            required
+          />
+          <span id="consent-text"></span>
+        </label>
+
+        <h3>Electronic Signature</h3>
+
+        <div class="radio-options signature-options">
+
+          <label class="option">
+            <input
+              type="radio"
+              name="signature-method"
+              value="drawn"
+              checked
+            />
+            Draw Signature
+          </label>
+
+          <label class="option">
+            <input
+              type="radio"
+              name="signature-method"
+              value="typed"
+            />
+            Type Signature
+          </label>
+
+        </div>
+
+        <!-- DRAWN SIGNATURE -->
+
+        <div id="drawn-signature">
+
+          <div class="signature-container">
+
+            <canvas
+              id="signature-pad"
+              width="900"
+              height="240"
+              aria-label="Handwritten signature area"
+            ></canvas>
+
+            <span id="signature-placeholder">
+              Sign Here
+            </span>
+
+          </div>
+
+          <button
+            type="button"
+            id="clear-signature"
+            class="text-button"
+          >
+            Clear Signature
+          </button>
+
+        </div>
+
+        <!-- TYPED SIGNATURE -->
+
+        <div id="typed-signature" hidden>
+
+          <label>
+            Type Your Full Name
+            <span class="required">*</span>
+
+            <input
+              type="text"
+              id="typed-name"
+              maxlength="120"
+              disabled
+            />
+          </label>
+
+        </div>
+
+        <p class="muted">
+          The date and time of signing will be recorded automatically.
+        </p>
+
+      </fieldset>
+
+      <!-- SUBMISSION -->
+
+      <div
+        id="form-status"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+      <button
+        type="submit"
+        id="submit-button"
+        class="primary-button"
+        disabled
+      >
+        Submit Signed Waiver
+      </button>
+
+      <p class="privacy-note">
+        Your information will be submitted to Wings Arena for
+        waiver recordkeeping.
+      </p>
+
+    </form>
+
+    <!-- SUCCESS SCREEN -->
+
+    <section
+      id="success-section"
+      class="card success-card"
+      hidden
+    >
+
+      <div class="success-icon">&#10003;</div>
+
+      <h2>Waiver Successfully Submitted</h2>
+
+      <p>
+        Thank you. Your signed waiver has been received and recorded.
+      </p>
+
+      <div class="reference-box">
+        <span>Confirmation Reference</span>
+        <strong id="reference-number"></strong>
+      </div>
+
+      <p class="muted">
+        Please retain this reference number for your records.
+      </p>
+
+    </section>
+
+    <footer>
+      Wings Arena | 5 Barry Place, Stamford, CT 06902
+    </footer>
+
+  </main>
+
+
+</body>
+</html>
