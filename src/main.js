@@ -455,9 +455,29 @@ function setSubmitting(value) {
 // SUCCESS SCREEN
 // ==================================================
 
-function showSuccess(reference) {
+function showEmailStatus(emailed, email) {
+  const status = $("email-status");
+
+  // Stays hidden unless the server reports on the email.
+  status.hidden =
+    typeof emailed !== "boolean";
+
+  status.textContent = emailed
+    ? "A copy of your signed waiver has been emailed to " +
+      email +
+      "."
+    : "We could not email your copy. Please contact Wings Arena with your reference number to request one.";
+}
+
+
+function showSuccess(reference, emailed) {
   $("reference-number").textContent =
     reference;
+
+  showEmailStatus(
+    emailed,
+    pendingSubmission.email
+  );
 
   pendingSubmission = null;
 
@@ -559,7 +579,8 @@ form.addEventListener(
       if (result.ok) {
         showSuccess(
           result.reference ||
-          pendingSubmission.reference
+          pendingSubmission.reference,
+          result.emailed
         );
 
         return;
