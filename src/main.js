@@ -325,6 +325,34 @@ $("clear-signature").addEventListener(
 
 
 // ==================================================
+// EMERGENCY CONTACT
+// ==================================================
+
+// Mirrors the Apps Script check: blank is fine, but a
+// partial entry needs both a name and a full phone number.
+$("emergency-contact").addEventListener(
+  "input",
+  (event) => {
+    const value = event.target.value.trim();
+
+    const digits =
+      value.replace(/\D/g, "").length;
+
+    const complete =
+      /\p{L}/u.test(value) &&
+      digits >= 10 &&
+      digits <= 20;
+
+    event.target.setCustomValidity(
+      !value || complete
+        ? ""
+        : "Enter both a name and a phone number with area code, or leave this blank."
+    );
+  }
+);
+
+
+// ==================================================
 // COLLECT FORM DATA
 // ==================================================
 
