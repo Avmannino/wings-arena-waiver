@@ -466,7 +466,7 @@ function showEmailStatus(emailed, email) {
     ? "A copy of your signed waiver has been emailed to " +
       email +
       "."
-    : "We could not email your copy. Please contact Wings Arena with your reference number to request one.";
+    : "We could not email your copy. Please contact Greenwich Skating Club with your reference number to request one.";
 }
 
 
@@ -616,7 +616,7 @@ form.addEventListener(
 
       if (result.code === "conflict") {
         showStatus(
-          "This submission could not be safely retried. Please contact Wings Arena with your reference: " +
+          "This submission could not be safely retried. Please contact Greenwich Skating Club with your reference: " +
           pendingSubmission.reference,
           "error"
         );
@@ -624,7 +624,7 @@ form.addEventListener(
         submitButton.disabled = true;
 
         submitButton.textContent =
-          "Contact Wings Arena";
+          "Contact Greenwich Skating Club";
 
         return;
       }

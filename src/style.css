@@ -42,12 +42,13 @@ body {
   margin-bottom: 28px;
 }
 
-/* Negative margins offset the transparent border built into the image. */
 .brand {
   display: block;
-  width: 200px;
-  height: 200px;
-  margin: -27px auto -20px;
+  width: 150px;
+  height: auto;
+  margin: 0 auto 16px;
+  position: relative;
+  left: -25px;
 }
 
 .page-header h1 {
