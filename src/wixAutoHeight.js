@@ -1,4 +1,5 @@
-const MESSAGE_TYPE = "VITE_AUTO_HEIGHT";
+// Must match MESSAGE_TYPE in the GSC Wix custom element (gsc-vite-embed).
+const MESSAGE_TYPE = "GSC_VITE_HEIGHT";
 
 function getContentHeight(container) {
   const rect = container.getBoundingClientRect();
